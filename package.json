@@ -1,0 +1,15 @@
+{
+  "name": "scrape-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable JSON-recipe-driven web scraping service (Playwright-based)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test-recipe": "node cli.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "playwright": "^1.45.0"
+  }
+}

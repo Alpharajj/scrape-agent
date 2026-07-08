@@ -1,0 +1,39 @@
+{
+  "name": "e2necc-egg-prices",
+  "description": "Scrapes daily egg prices by state/city from e2necc.com. SELECTORS ARE UNVERIFIED — inspect the live page's HTML and correct them before relying on this (see README).",
+  "steps": [
+    { "action": "goto", "url": "https://www.e2necc.com/home/eggprice" },
+    { "action": "waitForSelector", "selector": "select[name*='ddlState']" },
+    {
+      "action": "forEachOption",
+      "selector": "select[name*='ddlState']",
+      "as": "state",
+      "settleMs": 1000,
+      "steps": [
+        {
+          "action": "forEachOption",
+          "selector": "select[name*='ddlCity']",
+          "as": "city",
+          "settleMs": 1000,
+          "steps": [
+            { "action": "extractText", "selector": "table[id*='GridView']", "saveAs": "rawTableText" },
+            { "action": "regexExtract", "from": "rawTableText", "pattern": "([\\d.]+)", "group": 1, "saveAs": "pricePer100" },
+            { "action": "compute", "expression": "{{pricePer100}} / 100", "saveAs": "pricePiece" },
+            { "action": "compute", "expression": "{{pricePiece}} * 30", "saveAs": "priceTray" },
+            { "action": "compute", "expression": "{{pricePiece}} * 210", "saveAs": "pricePeti" },
+            {
+              "action": "record",
+              "fields": {
+                "state": "{{state.label}}",
+                "city": "{{city.label}}",
+                "pricePiece": "{{pricePiece}}",
+                "priceTray": "{{priceTray}}",
+                "pricePeti": "{{pricePeti}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
