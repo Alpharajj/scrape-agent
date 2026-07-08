@@ -1,31 +1,35 @@
 {
   "name": "e2necc-egg-prices",
-  "description": "Scrapes daily egg prices by state/city from e2necc.com. SELECTORS ARE UNVERIFIED — inspect the live page's HTML and correct them before relying on this (see README).",
+  "description": "Scrapes e2necc.com's egg price grid: one static table with a row per city/zone and a column per day-of-month (no dropdown needed). Produces one record per (city, day-with-actual-data).",
   "steps": [
     { "action": "goto", "url": "https://www.e2necc.com/home/eggprice" },
-    { "action": "waitForSelector", "selector": "select[name*='ddlState']" },
+    { "action": "waitForSelector", "selector": "table" },
+    { "action": "extractTable", "selector": "table", "saveAs": "tableRows" },
     {
-      "action": "forEachOption",
-      "selector": "select[name*='ddlState']",
-      "as": "state",
-      "settleMs": 1000,
+      "action": "forEachRow",
+      "from": "tableRows",
+      "as": "row",
+      "skipIfLengthNot": 33,
+      "skipIfFirstCellEquals": "Name Of Zone / Day",
       "steps": [
         {
-          "action": "forEachOption",
-          "selector": "select[name*='ddlCity']",
-          "as": "city",
-          "settleMs": 1000,
+          "action": "forRange",
+          "from": 1,
+          "to": 31,
+          "as": "day",
           "steps": [
-            { "action": "extractText", "selector": "table[id*='GridView']", "saveAs": "rawTableText" },
-            { "action": "regexExtract", "from": "rawTableText", "pattern": "([\\d.]+)", "group": 1, "saveAs": "pricePer100" },
-            { "action": "compute", "expression": "{{pricePer100}} / 100", "saveAs": "pricePiece" },
+            { "action": "getIndex", "from": "row", "index": "{{day}}", "saveAs": "cellValue" },
+            { "action": "skipIf", "equals": ["{{cellValue}}", "-"] },
+            { "action": "getIndex", "from": "row", "index": "0", "saveAs": "cityRaw" },
+            { "action": "computeDate", "day": "{{day}}", "saveAs": "priceDate" },
+            { "action": "compute", "expression": "{{cellValue}} / 100", "saveAs": "pricePiece" },
             { "action": "compute", "expression": "{{pricePiece}} * 30", "saveAs": "priceTray" },
             { "action": "compute", "expression": "{{pricePiece}} * 210", "saveAs": "pricePeti" },
             {
               "action": "record",
               "fields": {
-                "state": "{{state.label}}",
-                "city": "{{city.label}}",
+                "city": "{{cityRaw}}",
+                "priceDate": "{{priceDate}}",
                 "pricePiece": "{{pricePiece}}",
                 "priceTray": "{{priceTray}}",
                 "pricePeti": "{{pricePeti}}"
