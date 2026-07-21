@@ -5,6 +5,7 @@
     { "action": "goto", "url": "https://www.e2necc.com/home/eggprice" },
     { "action": "waitForSelector", "selector": "table" },
     { "action": "extractTable", "selector": "table", "saveAs": "tableRows" },
+    { "action": "extractHeaderDates", "selector": "table", "saveAs": "dayHeaders" },
     {
       "action": "forEachRow",
       "from": "tableRows",
@@ -21,7 +22,9 @@
             { "action": "getIndex", "from": "row", "index": "{{day}}", "saveAs": "cellValue" },
             { "action": "skipIf", "equals": ["{{cellValue}}", "-"] },
             { "action": "getIndex", "from": "row", "index": "0", "saveAs": "cityRaw" },
-            { "action": "computeDate", "day": "{{day}}", "saveAs": "priceDate" },
+            { "action": "compute", "expression": "{{day}} - 1", "saveAs": "headerIdx" },
+            { "action": "getIndex", "from": "dayHeaders", "index": "{{headerIdx}}", "saveAs": "dayHeader" },
+            { "action": "computeDateFromHeader", "header": "{{dayHeader}}", "saveAs": "priceDate" },
             { "action": "compute", "expression": "{{cellValue}} / 100", "saveAs": "pricePiece" },
             { "action": "compute", "expression": "{{pricePiece}} * 30", "saveAs": "priceTray" },
             { "action": "compute", "expression": "{{pricePiece}} * 210", "saveAs": "pricePeti" },
